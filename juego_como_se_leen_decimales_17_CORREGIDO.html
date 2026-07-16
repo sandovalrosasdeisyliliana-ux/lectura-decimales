@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<title>Juego Decimales</title>
+<style>
+body{font-family:Arial;background:#eef4ff;margin:0}
+.wrap{max-width:1500px;margin:20px auto;background:white;padding:20px;border:5px solid #1c4f95;border-radius:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{padding:12px;border-radius:12px;text-align:center;font-weight:bold;cursor:pointer}
+.num{background:#2185d0;color:#fff}
+.read{background:#fff3bf}
+.sel{outline:4px solid gold}
+.ok{background:#bff0bf!important;pointer-events:none}
+.bad{background:#ffd6d6!important}
+</style></head><body>
+<div class="wrap">
+<h1>🎯 ¿Cómo se leen los números decimales?</h1>
+<p>Aciertos: <span id="score">0</span>/17 <button onclick="resetGame()">🔄 Mezclar</button></p>
+<div class="grid">
+<div><h2>Números</h2><div id="nums" class="cards"></div></div>
+<div><h2>Lecturas</h2><div id="reads" class="cards"></div></div>
+</div>
+<h2 id="msg">Selecciona una tarjeta de cada lado.</h2>
+</div>
+<script>
+const pairs=[["9,3", "Nueve unidades y tres décimas."], ["15,06", "Quince unidades y seis centésimas."], ["7,25", "Siete unidades y veinticinco centésimas."], ["38,401", "Treinta y ocho unidades y cuatrocientas una milésimas."], ["56,8", "Cincuenta y seis unidades y ocho décimas."], ["12,50", "Doce unidades y cincuenta centésimas."], ["4,007", "Cuatro unidades y siete milésimas."], ["103,4", "Ciento tres unidades y cuatro décimas."], ["27,09", "Veintisiete unidades y nueve centésimas."], ["145,062", "Ciento cuarenta y cinco unidades y sesenta y dos milésimas."], ["81,5", "Ochenta y una unidades y cinco décimas."], ["63,18", "Sesenta y tres unidades y dieciocho centésimas."], ["90,004", "Noventa unidades y cuatro milésimas."], ["205,7", "Doscientas cinco unidades y siete décimas."], ["14,125", "Catorce unidades y ciento veinticinco milésimas."], ["300,01", "Trescientas unidades y una centésima."], ["48,302", "Cuarenta y ocho unidades y trescientas dos milésimas."]];
+let A=null,B=null,S=0;
+const nums=document.getElementById("nums"),reads=document.getElementById("reads");
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+function card(text,id,cls){
+ let d=document.createElement("div");
+ d.className="card "+cls;
+ d.textContent=text;
+ d.dataset.id=id;
+ d.onclick=()=>pick(d,cls);
+ return d;
+}
+function draw(){
+ nums.innerHTML=""; reads.innerHTML="";
+ shuffle(pairs.map((p,i)=>({t:p[0],i}))).forEach(x=>nums.appendChild(card(x.t,x.i,"num")));
+ shuffle(pairs.map((p,i)=>({t:p[1],i}))).forEach(x=>reads.appendChild(card(x.t,x.i,"read")));
+}
+function pick(el,cls){
+ if(el.classList.contains("ok"))return;
+ document.querySelectorAll("."+cls+".sel").forEach(e=>e.classList.remove("sel"));
+ el.classList.add("sel");
+ if(cls==="num")A=el; else B=el;
+ if(A&&B)check();
+}
+function check(){
+ if(A.dataset.id===B.dataset.id){
+   A.classList.add("ok");B.classList.add("ok");
+   A.classList.remove("sel");B.classList.remove("sel");
+   S++;score.textContent=S;
+   msg.textContent=S===17?"🏆 ¡Completaste las 17 parejas!":"✅ ¡Correcto!";
+   A=B=null;
+ } else {
+   A.classList.add("bad");B.classList.add("bad");
+   msg.textContent="❌ Intenta nuevamente";
+   let a=A,b=B;
+   setTimeout(()=>{a.classList.remove("bad","sel");b.classList.remove("bad","sel");},500);
+   A=B=null;
+ }
+}
+function resetGame(){S=0;score.textContent=0;msg.textContent="Selecciona una tarjeta de cada lado.";A=B=null;draw();}
+draw();
+</script></body></html>
